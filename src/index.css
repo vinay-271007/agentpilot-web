@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Fraunces", Georgia, Cambria, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Editorial Viaduct Warm Neutrals */
+  --color-paper: #FCFBF8;
+  --color-parchment: #F5F1E8;
+  --color-sand-border: #E4DDD0;
+  --color-espresso: #2B2118;
+  --color-sepia: #5C4330;
+  --color-bronze: #8A6A4E;
+  --color-obsidian-warm: #14110F;
+  --color-surface-warm: #1D1815;
+
+  /* High-Contrast Signal Accents */
+  --color-violet-brand: #7256E8;
+  --color-cyan-brand: #0EA5B7;
+  --color-lime-brand: #A5E65A;
+  --color-amber-brand: #D97706;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+
+  body {
+    background-color: #FCFBF8;
+    color: #2B2118;
+    overflow-x: clip;
+  }
+
+  .dark body {
+    background-color: #14110F;
+    color: #F3EFE8;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle engraved paper crosshatch texture utility */
+.bg-parchment-grain {
+  background-image:
+    radial-gradient(rgba(92, 67, 48, 0.045) 1px, transparent 0),
+    radial-gradient(rgba(92, 67, 48, 0.03) 1px, transparent 0);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+.dark .bg-parchment-grain {
+  background-image:
+    radial-gradient(rgba(243, 239, 232, 0.04) 1px, transparent 0),
+    radial-gradient(rgba(243, 239, 232, 0.025) 1px, transparent 0);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(138, 106, 78, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(138, 106, 78, 0.45);
+}
+
+@keyframes steamDrift {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px) scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translateY(-4px) translateX(-3px) scale(1.03);
+    opacity: 0.78;
+  }
+}
+
+.animate-steam {
+  animation: steamDrift 4.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

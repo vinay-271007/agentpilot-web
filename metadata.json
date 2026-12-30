@@ -1,0 +1,6 @@
+{
+  "name": "AgentPilot",
+  "description": "AgentPilot — The control and intelligence layer for AI agents. Phase 1 observability, governance, approvals, trace explorer, and audit interface.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
