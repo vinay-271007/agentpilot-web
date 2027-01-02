@@ -80,10 +80,10 @@ const FAQS = [
 ];
 
 const revealUp = {
-  initial: { opacity: 0, y: 24 },
+  initial: { opacity: 0, y: 16 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.2 },
-  transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] as const },
+  viewport: { once: true, amount: 0.15 },
+  transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] as const },
 };
 
 export const LandingPage: React.FC<LandingPageProps> = ({
@@ -97,7 +97,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const loopSectionRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress: pageProgress } = useScroll();
-  const smoothPageProgress = useSpring(pageProgress, { stiffness: 120, damping: 28 });
+  const smoothPageProgress = useSpring(pageProgress, { stiffness: 300, damping: 34, mass: 0.4 });
   const railTrainLeft = useTransform(smoothPageProgress, [0, 1], ['0%', '98.5%']);
   const [pagePct, setPagePct] = useState(0);
 
@@ -109,7 +109,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     target: loopSectionRef,
     offset: ['start 80%', 'end 40%'],
   });
-  const loopLineScaleX = useSpring(loopProgress, { stiffness: 100, damping: 24 });
+  const loopLineScaleX = useSpring(loopProgress, { stiffness: 260, damping: 32, mass: 0.4 });
   const loopLocomotiveX = useTransform(loopLineScaleX, [0, 1], ['0%', '96%']);
 
   const jumpToOverview = () => {
@@ -153,7 +153,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           return (
             <span
               key={stop.color}
-              className="absolute top-[1.5px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-300"
+              className="absolute top-[1.5px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-150"
               style={{
                 left: `${stop.pct * 100}%`,
                 width: lit ? 7 : 5,
@@ -210,7 +210,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             initial={{ opacity: 0, y: 18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.95 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40"
           >
             <div className="relative flex items-center rounded-full bg-[#241C15]/95 dark:bg-[#1D1815]/95 backdrop-blur-md text-[#FAF5EB] border border-[#C89B49]/50 shadow-[0_14px_34px_-10px_rgba(24,18,13,0.52)] overflow-hidden">
@@ -296,10 +296,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 28, scale: 0.985 }}
+          initial={{ opacity: 0, y: 16, scale: 0.99 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
           className="rounded-2xl bg-white dark:bg-[#1D1815] border border-[#E4DDD0] dark:border-[#322923] shadow-[0_18px_48px_-22px_rgba(43,33,24,0.14)] overflow-hidden"
         >
           <div className="px-5 py-3.5 border-b border-[#EFE9DD] dark:border-[#322923] flex items-center justify-between gap-4 bg-[#FAF7F1] dark:bg-[#181411]">
@@ -319,7 +319,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.22 }}
+                  transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
                   className="space-y-6"
                 >
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 pb-6 border-b border-[#EFE9DD] dark:border-[#322923]">
@@ -334,7 +334,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         initial={{ opacity: 0, y: 12 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ duration: 0.35, delay: i * 0.06 }}
+                        transition={{ duration: 0.22, delay: i * 0.03, ease: [0.22, 1, 0.36, 1] }}
                       >
                         <p className="text-xs text-[#6E523B] dark:text-[#B9AA9A] mb-1">{stat.label}</p>
                         <p className="font-display font-semibold text-2xl sm:text-3xl text-[#2B2118] dark:text-[#F3EFE8] tabular-nums">
@@ -391,7 +391,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.22 }}
+                  transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
                   className="space-y-3"
                 >
                   {[
@@ -426,7 +426,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.22 }}
+                  transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
                   className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 py-2"
                 >
                   <div className="space-y-2 max-w-xl">
@@ -503,7 +503,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 whileInView={{ opacity: 1, y: 0 }}
                 whileHover={{ y: -2 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.35, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.22, delay: i * 0.03, ease: [0.22, 1, 0.36, 1] }}
                 className="bg-white dark:bg-[#1D1815] border border-[#E4DDD0] dark:border-[#322923] rounded-xl p-6"
               >
                 <pillar.Icon className="w-5 h-5 mb-3" style={{ color: pillar.accent }} />
@@ -550,7 +550,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.35, delay: i * 0.05 }}
+                transition={{ duration: 0.22, delay: i * 0.03, ease: [0.22, 1, 0.36, 1] }}
               >
                 <span className="font-mono text-[11px] tabular-nums font-semibold" style={{ color: step.color }}>
                   {step.num}
@@ -619,7 +619,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 whileInView={{ opacity: 1, y: 0 }}
                 whileHover={{ y: -2 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.35, delay: i * 0.05 }}
+                transition={{ duration: 0.22, delay: i * 0.03, ease: [0.22, 1, 0.36, 1] }}
                 className={`rounded-xl p-5 border flex items-center justify-between gap-4 ${
                   tier.highlight
                     ? 'bg-[#2B2118] text-white border-[#2B2118] dark:border-[#7256E8]'
@@ -674,7 +674,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     {item.q}
                   </span>
                   <ChevronDown
-                    className={`w-4 h-4 text-[#6E523B] shrink-0 transition-transform duration-200 ${
+                    className={`w-4 h-4 text-[#6E523B] shrink-0 transition-transform duration-150 ${
                       isOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -685,7 +685,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.22 }}
+                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
                       <p className="pb-3.5 text-sm text-[#5C4330] dark:text-[#C5B8A8]">

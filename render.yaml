@@ -1,0 +1,27 @@
+# Minimal Render deployment blueprint for the AgentPilot Express backend
+# Set secret env vars in the Render Dashboard (sync: false).
+services:
+  - type: web
+    name: agentpilot-api
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: ENFORCE_FRAME_OPTIONS
+        value: "true"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: APP_URL
+        sync: false

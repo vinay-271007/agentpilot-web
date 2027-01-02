@@ -54,7 +54,7 @@ const PlatformSignboard: React.FC<PlatformSignboardProps> = ({
 }) => (
   <motion.div
     animate={{ rotate: [-0.55, 0.55, -0.55] }}
-    transition={{ duration: 5.4, repeat: Infinity, ease: 'easeInOut', delay: index * 0.6 }}
+    transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut', delay: index * 0.35 }}
     style={{ transformOrigin: '50% -180px' }}
     className="relative flex flex-col items-center w-[min(90vw,36rem)]"
   >
@@ -172,9 +172,9 @@ export const ScrollViaductHero: React.FC<ScrollViaductHeroProps> = ({
   });
 
   const smooth = useSpring(scrollYProgress, {
-    stiffness: 92,
-    damping: 26,
-    mass: 0.55,
+    stiffness: 240,
+    damping: 32,
+    mass: 0.5,
   });
 
   // 1) Train crosses the ENTIRE viaduct from left to right (0 -> 0.36)
@@ -232,7 +232,7 @@ export const ScrollViaductHero: React.FC<ScrollViaductHeroProps> = ({
   return (
     <section
       ref={containerRef}
-      className="relative h-[660vh] bg-[#FCFBF8] dark:bg-[#14110F] border-b border-[#E4DDD0] dark:border-[#322923]"
+      className="relative h-[460vh] bg-[#FCFBF8] dark:bg-[#14110F] border-b border-[#E4DDD0] dark:border-[#322923]"
       aria-label="AgentPilot scenic viaduct scroll journey"
     >
       <div className="sticky top-16 h-[calc(100vh-4rem)] min-h-[540px] flex flex-col justify-between overflow-hidden bg-parchment-grain">
@@ -277,10 +277,10 @@ export const ScrollViaductHero: React.FC<ScrollViaductHeroProps> = ({
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeStation.id}
-                initial={{ opacity: 0, y: 6 }}
+                initial={{ opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.22 }}
+                exit={{ opacity: 0, y: -5 }}
+                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
               >
                 <span
                   className="font-mono text-xs font-semibold tabular-nums"

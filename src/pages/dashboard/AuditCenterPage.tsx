@@ -6,6 +6,8 @@ import { DemoNotice } from '../../components/ui/DemoNotice';
 
 interface AuditCenterPageProps {
   logs: AuditLogEntry[];
+  isLiveDatabase?: boolean;
+  isLoadingLiveData?: boolean;
 }
 
 const CATEGORIES: ('All' | AuditLogEntry['category'])[] = [
@@ -18,7 +20,11 @@ const CATEGORIES: ('All' | AuditLogEntry['category'])[] = [
   'User Activity',
 ];
 
-export const AuditCenterPage: React.FC<AuditCenterPageProps> = ({ logs }) => {
+export const AuditCenterPage: React.FC<AuditCenterPageProps> = ({
+  logs,
+  isLiveDatabase = false,
+  isLoadingLiveData = false,
+}) => {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<'All' | AuditLogEntry['category']>('All');
   const [exportNotice, setExportNotice] = useState<string | null>(null);
@@ -50,7 +56,7 @@ export const AuditCenterPage: React.FC<AuditCenterPageProps> = ({ logs }) => {
           type="button"
           onClick={() =>
             setExportNotice(
-              'Export Placeholder — Signed CSV/JSON audit log exports will be generated server-side once PostgreSQL audit storage is connected.'
+              'Export Placeholder — Signed server-side CSV/JSON audit exports are planned for a later phase.'
             )
           }
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white dark:bg-[#151A2B] border border-slate-300 dark:border-slate-700 hover:border-[#7256E8] text-xs font-semibold text-[#151A2B] dark:text-white transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
@@ -95,7 +101,7 @@ export const AuditCenterPage: React.FC<AuditCenterPageProps> = ({ logs }) => {
       <div className="bg-white dark:bg-[#151A2B] border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden">
         <div className="px-5 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           <span>Showing {filtered.length} of {logs.length} records</span>
-          <span>Demo Data</span>
+          <span>{isLiveDatabase ? 'Live Supabase · Immutable (RLS)' : 'Demo Data'}</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -111,10 +117,18 @@ export const AuditCenterPage: React.FC<AuditCenterPageProps> = ({ logs }) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs">
-              {filtered.length === 0 ? (
+              {isLoadingLiveData ? (
                 <tr>
                   <td colSpan={7} className="py-10 text-center text-slate-500">
-                    No audit records match your search criteria.
+                    Loading immutable audit logs from Supabase...
+                  </td>
+                </tr>
+              ) : filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-slate-500">
+                    {logs.length === 0 && isLiveDatabase
+                      ? 'No audit records in Supabase yet. Run the Simulated Demo Agent to append your first immutable record.'
+                      : 'No audit records match your search criteria.'}
                   </td>
                 </tr>
               ) : (
@@ -131,7 +145,12 @@ export const AuditCenterPage: React.FC<AuditCenterPageProps> = ({ logs }) => {
                       <span className="text-slate-400 ml-1.5">· {entry.actorType}</span>
                     </td>
                     <td className="py-3 px-4 text-slate-600 dark:text-slate-300 max-w-sm">
-                      {entry.action}
+                      <span>{entry.action}</span>
+                      {entry.isSimulated && (
+                        <span className="ml-2 text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                          Simulated
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 px-4 font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">
                       {entry.target}

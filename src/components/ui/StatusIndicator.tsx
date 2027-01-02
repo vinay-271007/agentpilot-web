@@ -31,6 +31,7 @@ export const ExecutionStatusLabel: React.FC<{ status: ExecutionStatus }> = ({ st
     succeeded: { label: 'Succeeded', color: 'text-emerald-700 dark:text-[#A5E65A]', Icon: CheckCircle2 },
     blocked: { label: 'Blocked', color: 'text-rose-700 dark:text-rose-400', Icon: ShieldX },
     pending_approval: { label: 'Pending Approval', color: 'text-amber-700 dark:text-amber-400', Icon: Clock },
+    awaiting_approval: { label: 'Awaiting Approval', color: 'text-amber-700 dark:text-amber-400', Icon: Clock },
     failed: { label: 'Failed', color: 'text-rose-700 dark:text-rose-400', Icon: XCircle },
   };
   const { label, color, Icon } = map[status];

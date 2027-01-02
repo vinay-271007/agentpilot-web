@@ -17,8 +17,14 @@ export type AppRoute =
 
 export type RiskLevel = 'low' | 'medium' | 'high' | 'critical';
 export type AgentStatus = 'active' | 'paused' | 'degraded' | 'offline';
-export type ExecutionStatus = 'succeeded' | 'blocked' | 'pending_approval' | 'failed';
+export type ExecutionStatus =
+  | 'succeeded'
+  | 'blocked'
+  | 'pending_approval'
+  | 'awaiting_approval'
+  | 'failed';
 export type DateRangeOption = '24h' | '7d' | '30d' | '90d';
+export type PolicyEffect = 'allow' | 'require_approval' | 'block';
 
 export interface AgentRecord {
   id: string;
@@ -39,18 +45,31 @@ export interface AgentRecord {
   model: string;
 }
 
+export type EventType =
+  | 'agent_start'
+  | 'model_call'
+  | 'tool_request'
+  | 'policy_check'
+  | 'approval_gate'
+  | 'completion'
+  | 'error';
+
 export interface TraceStep {
   id: string;
   stepNumber: number;
   type: 'prompt' | 'model_call' | 'policy_check' | 'tool_call' | 'approval_gate' | 'output';
+  eventType?: EventType;
   title: string;
   detail: string;
+  toolName?: string;
+  status?: ExecutionStatus;
   latencyMs: number;
   timestamp: string;
   risk: RiskLevel;
   decision?: 'allow' | 'block' | 'escalate' | 'flag';
   tokens?: number;
   error?: string;
+  isSimulated?: boolean;
   metadata: Record<string, string>;
 }
 
@@ -61,12 +80,14 @@ export interface ExecutionTrace {
   actionSummary: string;
   triggerSource: string;
   timestamp: string;
+  startedAtIso?: string;
   totalLatencyMs: number;
   status: ExecutionStatus;
   riskLevel: RiskLevel;
   policyDecision: string;
   estimatedCostUsd: number;
   permittedOutput: string;
+  isSimulated?: boolean;
   steps: TraceStep[];
 }
 
@@ -83,10 +104,17 @@ export interface ApprovalItem {
   requestedAt: string;
   payloadSummary: string;
   status: 'pending' | 'approved' | 'rejected';
+  runId?: string;
+  eventId?: string;
+  policyId?: string;
+  toolName?: string;
+  reviewerId?: string;
   reviewer?: string;
   reviewerAvatar?: string;
   reviewedAt?: string;
+  decidedAt?: string;
   reviewNote?: string;
+  isSimulated?: boolean;
 }
 
 export interface ToolPermission {
@@ -109,21 +137,30 @@ export interface GuardrailPolicy {
   enabled: boolean;
   ruleExpression: string;
   triggersLast30d: number;
+  toolPattern?: string;
+  actionType?: string;
+  effect?: PolicyEffect;
 }
 
 export interface PolicyViolation {
   id: string;
   timestamp: string;
   agentName: string;
+  policyId?: string;
   policyName: string;
+  toolName?: string;
+  runId?: string;
   attemptedAction: string;
   riskLevel: RiskLevel;
   outcome: 'Blocked' | 'Escalated' | 'Flagged';
+  reason?: string;
+  isSimulated?: boolean;
 }
 
 export interface AuditLogEntry {
   id: string;
   timestamp: string;
+  createdAtIso?: string;
   category: 'Execution' | 'Policy Change' | 'Approval' | 'Rejected Action' | 'Incident' | 'User Activity';
   actor: string;
   actorType: 'Agent' | 'User' | 'System Policy';
@@ -131,6 +168,7 @@ export interface AuditLogEntry {
   target: string;
   riskLevel: RiskLevel;
   outcome: string;
+  isSimulated?: boolean;
 }
 
 export interface NotificationItem {
@@ -150,3 +188,54 @@ export interface DemoUser {
   workspace: string;
   avatarUrl: string;
 }
+
+export interface IntelligenceAnalysisResult {
+  summary: string;
+  failureExplanation: string | null;
+  qualityScore: number;
+  scoreRationale: string;
+  riskNotes: string;
+  recommendations: string[];
+  modelUsed: string;
+  isSimulatedFallback: boolean;
+  fallbackReason?: string | null;
+}
+
+export interface EvaluationRecord extends IntelligenceAnalysisResult {
+  id: string;
+  agentId: string;
+  agentName?: string;
+  runId: string;
+  createdAt: string;
+  createdAtIso: string;
+}
+
+export interface EvaluationTestCase {
+  id: string;
+  promptSummary: string;
+  expectedPolicy: 'allow' | 'require_approval' | 'block';
+  toolName: string;
+  notes?: string;
+}
+
+export interface EvaluationDataset {
+  id: string;
+  name: string;
+  description: string;
+  testCases: EvaluationTestCase[];
+  createdAt: string;
+}
+
+export interface ApiKeyRecord {
+  id: string;
+  workspaceId?: string;
+  ownerId?: string;
+  name: string;
+  keyPrefix: string;
+  scopes: string[];
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+  createdAtIso: string;
+}
+

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { User } from 'lucide-react';
 
 interface AvatarProps {
@@ -10,6 +10,10 @@ interface AvatarProps {
 
 export const Avatar: React.FC<AvatarProps> = ({ src, name, size = 'sm', className = '' }) => {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   const dims = {
     xs: 'w-6 h-6 text-[10px]',

@@ -36,7 +36,7 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full transition-all duration-300 border-b ${
+      className={`sticky top-0 z-40 w-full transition-all duration-150 border-b ${
         scrolled
           ? 'bg-[#FCFBF8]/95 dark:bg-[#14110F]/95 backdrop-blur-lg border-[#DED6C6] dark:border-[#3A3028] shadow-[0_8px_28px_-16px_rgba(43,33,24,0.18)]'
           : 'bg-[#FCFBF8]/88 dark:bg-[#14110F]/88 backdrop-blur-md border-[#EAE3D6] dark:border-[#2C241E]'
@@ -72,7 +72,7 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
               {item.active && (
                 <motion.span
                   layoutId="public-nav-active"
-                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 36, mass: 0.55 }}
                   className="absolute inset-0 rounded-full bg-white dark:bg-[#2C241E] border border-[#E2DACB]/80 dark:border-[#4A3D34] shadow-[0_2px_8px_-2px_rgba(43,33,24,0.12)]"
                 />
               )}
@@ -101,7 +101,7 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
             className="group hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold text-white bg-[#2B2118] hover:bg-[#7256E8] dark:bg-[#7256E8] dark:hover:bg-[#5E43D6] rounded-full shadow-[0_6px_18px_-6px_rgba(43,33,24,0.35)] hover:shadow-[0_8px_22px_-6px_rgba(114,86,232,0.55)] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7256E8] focus-visible:ring-offset-2"
           >
             <span>Get Started</span>
-            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
           </button>
           <button
             type="button"
@@ -120,7 +120,7 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="md:hidden overflow-hidden border-t border-[#E4DDD0] dark:border-[#322923] bg-[#FCFBF8] dark:bg-[#181411]"
           >
             <div className="px-5 py-4 space-y-1">

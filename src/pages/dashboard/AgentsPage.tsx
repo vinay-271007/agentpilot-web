@@ -1,19 +1,25 @@
 import React, { useState } from 'react';
-import { Plus, Search, X } from 'lucide-react';
+import { Loader2, Play, Plus, Search, X } from 'lucide-react';
 import { AgentRecord, AgentStatus } from '../../types';
 import { AgentStatusLabel } from '../../components/ui/StatusIndicator';
 import { DemoNotice } from '../../components/ui/DemoNotice';
 
 interface AgentsPageProps {
   agents: AgentRecord[];
+  isLiveDatabase?: boolean;
+  isRunningSimulation?: boolean;
   onAddAgent: (agent: AgentRecord) => void;
   onToggleAgentStatus: (agentId: string) => void;
+  onRunSimulatedAgent?: (targetAgentId?: string) => void;
 }
 
 export const AgentsPage: React.FC<AgentsPageProps> = ({
   agents,
+  isLiveDatabase = false,
+  isRunningSimulation = false,
   onAddAgent,
   onToggleAgentStatus,
+  onRunSimulatedAgent,
 }) => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | AgentStatus>('all');
@@ -47,7 +53,11 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
       id: `agt-${Date.now()}`,
       name: name.trim(),
       slug: name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-      description: description.trim() || 'Demo agent entry added locally in Phase 1 UI.',
+      description:
+        description.trim() ||
+        (isLiveDatabase
+          ? 'Workspace agent registered in Supabase.'
+          : 'Demo agent entry added locally in browser state.'),
       framework,
       environment,
       owner: owner.trim() || 'Platform Engineering',
@@ -65,7 +75,11 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
     setModalOpen(false);
     setName('');
     setDescription('');
-    setFormNotice(`Added "${newAgent.name}" to local demo state only. No backend registry or API credentials were provisioned.`);
+    setFormNotice(
+      isLiveDatabase
+        ? `Saved "${newAgent.name}" to your Supabase workspace. No external runtime webhook or API credentials were provisioned.`
+        : `Added "${newAgent.name}" to local demo state only. No backend registry or API credentials were provisioned.`
+    );
   };
 
   return (
@@ -76,17 +90,37 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
             Agents
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Inventory, health scores, frameworks, and environment controls · Demo Data
+            {isLiveDatabase
+              ? 'Inventory, health scores, frameworks, and simulated event emitter · Live Supabase'
+              : 'Inventory, health scores, frameworks, and environment controls · Demo Data'}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#7256E8] hover:bg-[#5E43D6] text-white text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Register Agent</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          {isLiveDatabase && onRunSimulatedAgent && (
+            <button
+              type="button"
+              disabled={isRunningSimulation}
+              onClick={() => onRunSimulatedAgent()}
+              title="Emit a clearly labeled Simulated Demo Agent run through the live Supabase ingestion path"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white dark:bg-[#151A2B] border border-[#7256E8]/40 hover:border-[#7256E8] disabled:opacity-60 text-[#7256E8] dark:text-[#C4B5FD] text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+            >
+              {isRunningSimulation ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Play className="w-4 h-4" />
+              )}
+              <span>{isRunningSimulation ? 'Running...' : 'Run Simulated Agent'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#7256E8] hover:bg-[#5E43D6] text-white text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Register Agent</span>
+          </button>
+        </div>
       </div>
 
       {formNotice && <DemoNotice text={formNotice} />}
@@ -136,9 +170,17 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
 
       {/* Agents Grid */}
       {filtered.length === 0 ? (
-        <div className="bg-white dark:bg-[#151A2B] border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center">
-          <p className="text-sm font-medium text-[#151A2B] dark:text-white">No agents match your filters</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Try adjusting search terms or environment filters.</p>
+        <div className="bg-white dark:bg-[#151A2B] border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-2">
+          <p className="text-sm font-medium text-[#151A2B] dark:text-white">
+            {agents.length === 0
+              ? 'No agents registered in your Supabase workspace yet'
+              : 'No agents match your filters'}
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {agents.length === 0
+              ? 'Click Run Simulated Agent to auto-register the built-in Simulated Demo Agent and ingest your first trace.'
+              : 'Try adjusting search terms or environment filters.'}
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -174,7 +216,9 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
                 <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                   <div>
                     <div className="flex items-center justify-between text-xs mb-1.5">
-                      <span className="text-slate-500 dark:text-slate-400">Health Score (Demo)</span>
+                      <span className="text-slate-500 dark:text-slate-400">
+                        {isLiveDatabase ? 'Health Score' : 'Health Score (Demo)'}
+                      </span>
                       <span className="font-mono tabular-nums font-semibold text-[#151A2B] dark:text-white">
                         {agent.healthScore}%
                       </span>
@@ -208,17 +252,32 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 text-xs">
+                  <div className="flex items-center justify-between gap-2 pt-2 text-xs">
                     <span className="text-slate-500 dark:text-slate-400 truncate pr-2">
                       {agent.owner} · {agent.lastExecution}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => onToggleAgentStatus(agent.id)}
-                      className="font-semibold text-[#7256E8] dark:text-[#C4B5FD] hover:underline whitespace-nowrap cursor-pointer"
-                    >
-                      {agent.status === 'active' ? 'Pause (demo)' : 'Resume (demo)'}
-                    </button>
+                    <div className="flex items-center gap-3 shrink-0">
+                      {isLiveDatabase && onRunSimulatedAgent && (
+                        <button
+                          type="button"
+                          disabled={isRunningSimulation}
+                          onClick={() => onRunSimulatedAgent(agent.id)}
+                          className="inline-flex items-center gap-1 font-semibold text-[#22B8CF] hover:underline disabled:opacity-50 whitespace-nowrap cursor-pointer"
+                        >
+                          <Play className="w-3 h-3" />
+                          <span>Simulate</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onToggleAgentStatus(agent.id)}
+                        className="font-semibold text-[#7256E8] dark:text-[#C4B5FD] hover:underline whitespace-nowrap cursor-pointer"
+                      >
+                        {agent.status === 'active'
+                          ? isLiveDatabase ? 'Pause' : 'Pause (demo)'
+                          : isLiveDatabase ? 'Resume' : 'Resume (demo)'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -21,6 +21,10 @@
   --color-cyan-brand: #0EA5B7;
   --color-lime-brand: #A5E65A;
   --color-amber-brand: #D97706;
+
+  /* Crisp, smooth motion defaults */
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -95,7 +99,7 @@
 }
 
 .animate-steam {
-  animation: steamDrift 4.2s ease-in-out infinite;
+  animation: steamDrift 2.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
